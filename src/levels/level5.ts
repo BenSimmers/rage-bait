@@ -2,11 +2,11 @@ import type { Level } from '../types';
 import { BG, COL } from '../constants';
 
 /**
- * Level 5 – "No Tricks"
+ * Level 5 – "Calm Waters"
  *
- * Flat ground, exit clearly at the far right.
- * Three separate spike waves, a reversed-controls trap mid-way,
- * and a ceiling block dropping right at the finish line.
+ * Two gaps in the ground. Controls reverse 60 px before the first pit —
+ * the reversal IS the puzzle; every jump must be made with flipped controls.
+ * Spikes guard each landing. A ceiling drops at the exit.
  */
 export const level5: Level = {
   id: 5,
@@ -15,25 +15,27 @@ export const level5: Level = {
   bgColor: BG.LEVEL_5,
 
   playerStart: { x: 80, y: 414 },
-  exit:        { x: 720, y: 383 },   // on the raised exit ledge
+  exit:        { x: 720, y: 383 },   // on the exit ledge, right side
 
   platforms: [
-    // 0 – full ground
-    { x: 400, y: 440, width: 800, height: 20, color: COL.GROUND },
-    // 1 – exit ledge (player must hop up to reach the door)
-    { x: 700, y: 416, width: 120, height: 20, color: COL.PLATFORM },
+    // 0 – ground left (x 0–260)
+    { x: 130, y: 440, width: 260, height: 20, color: COL.GROUND },
+    // 1 – ground mid (x 360–500)
+    { x: 430, y: 440, width: 140, height: 20, color: COL.GROUND },
+    // 2 – ground right (x 590–800)
+    { x: 695, y: 440, width: 210, height: 20, color: COL.GROUND },
+    // 3 – exit ledge (surface y=400)
+    { x: 720, y: 410, width: 120, height: 20, color: COL.PLATFORM },
   ],
 
   traps: [
-    // First spike wave — appears almost immediately
-    { type: 'spawnSpikes',     x: 220, y: 418, count: 2, spacing: 26, triggerX: 200 },
-    // Controls flip mid-course
-    { type: 'reverseControls', triggerX: 310, durationMs: 5500 },
-    // Second spike wave
-    { type: 'spawnSpikes',     x: 400, y: 418, count: 3, spacing: 26, triggerX: 380 },
-    // Third spike wave
-    { type: 'spawnSpikes',     x: 560, y: 418, count: 2, spacing: 26, triggerX: 540 },
-    // Ceiling block drops right over the exit ledge
-    { type: 'fallingCeiling',  x: 700, startY: -30, width: 140, triggerX: 650 },
+    // Controls flip 60 px before pit 1 — player must jump across with reversed controls
+    { type: 'reverseControls', triggerX: 200, durationMs: 7000 },
+    // Spikes greet the landing on mid section after pit 1
+    { type: 'spawnSpikes', x: 380, y: 418, count: 2, spacing: 26, triggerX: 360 },
+    // Spikes on right ground after pit 2
+    { type: 'spawnSpikes', x: 610, y: 418, count: 3, spacing: 26, triggerX: 590 },
+    // Ceiling drops over the exit ledge
+    { type: 'fallingCeiling', x: 720, startY: -30, width: 140, triggerX: 670 },
   ],
 };

@@ -36,18 +36,18 @@ export const level4: Level = {
     // Fake exit near the start – looks very inviting
     { type: 'fakeExit', x: 150, y: 294 },
 
-    // Controls flip once the player crosses the gap
-    { type: 'reverseControls', triggerX: 420, durationMs: 7000 },
+    // Controls flip once the player is safely past the bridge
+    { type: 'reverseControls', triggerX: 500, durationMs: 7000 },
 
     // Bridge over the ground gap collapses
-    { type: 'collapse', platformIndex: 2, triggerX: 310, delayMs: 500 },
+    { type: 'collapse', platformIndex: 2, triggerX: 310, delayMs: 1200 },
 
     // Both mid-platforms collapse
     { type: 'collapse', platformIndex: 3, triggerX: 140, delayMs: 700 },
-    { type: 'collapse', platformIndex: 4, triggerX: 490, delayMs: 600 },
+    { type: 'collapse', platformIndex: 4, triggerX: 490, delayMs: 1500 },
 
-    // Ceiling drops near the mid-right platform
-    { type: 'fallingCeiling', x: 550, startY: -30, width: 200, triggerX: 480 },
+    // Ceiling drops after the player has cleared onto platform 5
+    { type: 'fallingCeiling', x: 550, startY: -30, width: 200, triggerX: 620 },
 
     // Spike gauntlet on the ground-right section
     { type: 'spawnSpikes', x: 500, y: 418, count: 5, spacing: 26, triggerX: 470 },

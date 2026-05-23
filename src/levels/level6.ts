@@ -38,6 +38,8 @@ export const level6: Level = {
   traps: [
     { type: 'collapse',       platformIndex: 1, triggerX: 180, delayMs: 700 },
     { type: 'collapse',       platformIndex: 3, triggerX: 430, delayMs: 600 },
+    // Decoy exit on the first solid step — looks like a shortcut
+    { type: 'fakeExit',       x: 370, y: 273 },
     // Ceiling drops when the player reaches step 4
     // { type: 'fallingCeiling', x: 610, startY: -30, width: 150, triggerX: 555 },
     // Spikes rise on the top landing just before the door

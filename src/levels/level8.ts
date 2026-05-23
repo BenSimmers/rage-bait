@@ -32,6 +32,8 @@ export const level8: Level = {
     { x: 530, y: 210, width: 110, height: 20, color: COL.PLATFORM_COLLAPSE },
     // 5 – top landing (solid) – fake exit lives here
     { x: 670, y: 200, width: 110, height: 20, color: COL.PLATFORM },
+    // 6 – collapsing bridge over the ground gap (level 1 callback)
+    { x: 430, y: 426, width: 80, height: 14, color: COL.PLATFORM_COLLAPSE },
   ],
 
   traps: [
@@ -43,6 +45,8 @@ export const level8: Level = {
     { type: 'fallingCeiling', x: 380, startY: -30, width: 180, triggerX: 320 },
     // Tempting fake exit at the top
     { type: 'fakeExit',       x: 670, y: 173 },
+    // Even the "safe" ground path has a collapsing bridge — echoes level 1
+    { type: 'collapse',       platformIndex: 6, triggerX: 290, delayMs: 600 },
     // Controls reverse on the far right — just as the real exit is in sight
     { type: 'reverseControls', triggerX: 600, durationMs: 5000 },
     // Spikes on the right ground section near the real exit
