@@ -54,12 +54,21 @@ export interface FallingCeilingTrap {
   triggerX: number;
 }
 
+export interface CrumbleTrap {
+  type: 'crumble';
+  /** Index into Level.platforms – the floor tile that dissolves underfoot. */
+  platformIndex: number;
+  /** Delay (ms) from first contact until the tile falls. */
+  delayMs?: number;
+}
+
 export type Trap =
   | CollapseTrap
   | SpawnSpikesTrap
   | ReverseControlsTrap
   | FakeExitTrap
-  | FallingCeilingTrap;
+  | FallingCeilingTrap
+  | CrumbleTrap;
 
 /** Runtime version – each trap gets a `used` flag so it fires only once. */
 export type ActiveTrap = Trap & { used: boolean };

@@ -124,6 +124,9 @@ export class LevelScene extends Phaser.Scene {
     );
     this.player.setCollideWorldBounds(true);
     (this.player.body as Phaser.Physics.Arcade.Body).setMaxVelocityY(900);
+    // Extend the bottom bound far below the screen so the player falls to their
+    // death through pits instead of being caught by the world boundary.
+    this.physics.world.setBounds(0, 0, GAME_WIDTH, GAME_HEIGHT + 600);
   }
 
   private buildExits(level: Level) {

@@ -3,17 +3,19 @@ import { COL, GAME_HEIGHT, GAME_WIDTH } from '../constants';
 import type {
     ActiveTrap,
     CollapseTrap,
+    CrumbleTrap,
     FallingCeilingTrap,
     SpawnSpikesTrap,
     Trap,
 } from '../types';
 
 //  Troll messages
-const COLLAPSE_MSGS = ['bait.', 'hook, line, and sinker.', 'reeled in :)', 'caught.'];
-const SPIKE_MSGS = ['hooked.', 'schooled.', 'fishy.', 'net negative.'];
-const REVERSE_MSGS = ['upstream now :)', 'current reversed bestie', 'against the current :)', 'swim backwards'];
+const COLLAPSE_MSGS  = ['bait.', 'hook, line, and sinker.', 'reeled in :)', 'caught.'];
+const SPIKE_MSGS     = ['hooked.', 'schooled.', 'fishy.', 'net negative.'];
+const REVERSE_MSGS   = ['upstream now :)', 'current reversed bestie', 'against the current :)', 'swim backwards'];
 const FAKE_EXIT_MSGS = ['wrong lure lol', 'not that dock bestie', 'bait taken :)', 'nibble :)'];
-const CEILING_MSGS = ['depth charge.', 'something dropped :)', 'net drop.', 'from above :)'];
+const CEILING_MSGS   = ['depth charge.', 'something dropped :)', 'net drop.', 'from above :)'];
+const CRUMBLE_MSGS   = ['rotten deck.', 'flaky floor :)', 'sinking feeling.', 'ground zero.'];
 
 function pick<T>(arr: T[]): T {
     return arr[Math.floor(Math.random() * arr.length)];
@@ -65,11 +67,26 @@ export class TrapSystem {
     //  Called from LevelScene.update 
 
     update(playerX: number) {
+        const playerBody = this.player.body as Phaser.Physics.Arcade.Body;
+
         for (const trap of this.activeTraps) {
             if (trap.used) continue;
+
             if ('triggerX' in trap && playerX > trap.triggerX) {
                 trap.used = true;
                 this.activate(trap);
+            } else if (trap.type === 'crumble') {
+                const img = this.platformImages[trap.platformIndex];
+                if (!img || !img.active) continue;
+                const platBody = img.body as Phaser.Physics.Arcade.StaticBody;
+                const standingOn =
+                    Math.abs(playerBody.bottom - platBody.top) < 8 &&
+                    playerBody.right > platBody.left &&
+                    playerBody.left  < platBody.right;
+                if (standingOn) {
+                    trap.used = true;
+                    this.activateCrumble(trap);
+                }
             }
         }
     }
@@ -98,6 +115,7 @@ export class TrapSystem {
             case 'reverseControls': return this.activateReverseControls(trap);
             case 'fallingCeiling': return this.activateFallingCeiling(trap);
             case 'fakeExit': break; // handled via overlap callback
+            case 'crumble': return this.activateCrumble(trap);
         }
     }
 
@@ -184,6 +202,40 @@ export class TrapSystem {
             this._controlsReversed = false;
             this.reversedIcon?.destroy();
             this.reversedIcon = null;
+        });
+    }
+
+    // ── crumble
+
+    private activateCrumble(trap: CrumbleTrap) {
+        const img = this.platformImages[trap.platformIndex];
+        if (!img || !img.active) return;
+
+        this.showTroll(pick(CRUMBLE_MSGS), img.x, img.y - 30);
+
+        const delay = trap.delayMs ?? 300;
+
+        // Shake faster than collapse so it feels more urgent
+        this.scene.tweens.add({
+            targets: img,
+            x: { from: img.x - 3, to: img.x + 3 },
+            duration: 40,
+            yoyo: true,
+            repeat: Math.floor(delay / 100),
+            ease: 'Linear',
+            onComplete: () => {
+                this.scene.tweens.add({
+                    targets: img,
+                    y: GAME_HEIGHT + 60,
+                    duration: 400,
+                    ease: 'Cubic.easeIn',
+                    onUpdate: () => {
+                        const sb = img.body as Phaser.Physics.Arcade.StaticBody;
+                        sb.reset(img.x, img.y);
+                    },
+                    onComplete: () => { img.destroy(); },
+                });
+            },
         });
     }
 
